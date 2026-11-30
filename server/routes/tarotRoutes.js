@@ -2,7 +2,9 @@ import express from "express";
 import db from "../db/connection.js";
 import { interpretTarotCard } from "../services/aiService.js";
 import { isAuthenticated } from "../middleware/authMiddleware.js";
+// Max readings per user per day. 0 = unlimited.
 const DAILY_LIMIT = Number(process.env.DAILY_LIMIT ?? 10);
+const isOverLimit = (count) => DAILY_LIMIT > 0 && count >= DAILY_LIMIT;
 
 const router = express.Router();
 
@@ -29,7 +31,7 @@ router.post("/tarot/draw", isAuthenticated, async (req, res) => {
       [userId],
     );
 
-    if (count.count >= DAILY_LIMIT) {
+    if (isOverLimit(count.count)) {
       return res.status(429).send({
         error: "Daily limit reached",
         limitReached: true,
@@ -119,7 +121,7 @@ router.get("/tarot/check-limit", isAuthenticated, async (req, res) => {
     );
 
     res.send({
-      limitReached: count.count >= DAILY_LIMIT,
+      limitReached: isOverLimit(count.count),
       count: count.count,
       resetTime: getNextMidnight(),
     });
