@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [svelte()],
   server: {
     proxy: {
-      '/images': 'http://localhost:8080'
+      '/images': 'http://127.0.0.1:8080'
     }
   }
 })
